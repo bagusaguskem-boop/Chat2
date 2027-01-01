@@ -49,6 +49,6 @@ module.exports = async (req, res) => {
     const gantiKey = [401, 402, 403, 429].includes(status) || status >= 500 || (status === 400 && /API key/i.test(pesan));
     if (!gantiKey) break;
   }
-  // 429 diteruskan apa adanya; selain itu 424 supaya web menampilkan pesannya
-  return gagal(res, status === 429 ? 429 : 424, "Server AI " + status + ": " + pesan.replace(/API key/gi, "kunci"));
+  // 424 supaya web menampilkan pesan aslinya
+  return gagal(res, 424, "Server AI " + status + ": " + pesan.replace(/API key/gi, "kunci"));
 };
