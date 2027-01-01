@@ -69,7 +69,7 @@ function bukaBeli(j){
   if(!user)return bukaLogin();
   if(j==="vip"&&role)return toast("Akun lu udah "+(role==="admin"?"Admin":"VIP"));
   jenis=j;$("bform").reset();$("bjudul").textContent=PAKET[j][0];$("bharga").textContent="Harga: "+PAKET[j][1];
-  $("bemail").value=user.email;$("bnama").hidden=j!=="req";$("bnama").required=j==="req";$("beli").showModal();
+  $("bemail").value=user.email;$("bmanfaat").hidden=j!=="vip";$("bnama").hidden=j!=="req";$("bnama").required=j==="req";$("beli").showModal();
 }
 $("bx").onclick=()=>$("beli").close();
 async function kecilkan(file){
@@ -78,13 +78,13 @@ async function kecilkan(file){
   return c.toDataURL("image/jpeg",.7);
 }
 $("bform").onsubmit=async ev=>{
-  ev.preventDefault();$("bkirim").disabled=true;
+  ev.preventDefault();$("bkirim").disabled=true;$("bkirim").textContent="Mengirim…";
   try{
     const img=await kecilkan($("bfile").files[0]);
     await window.L2C_FB.bayar(jenis,{email:user.email,nama:jenis==="req"?$("bnama").value.trim():"",img});
     $("beli").close();toast("Terkirim, tunggu dicek admin");
   }catch(err){$("beli").close();toast(err.code==="permission-denied"?"Ditolak server: rules belum di-publish, atau bukti lu yang lama belum dicek.":"Gagal kirim: "+(err.code||err.message))}
-  $("bkirim").disabled=false;
+  $("bkirim").disabled=false;$("bkirim").textContent="Kirim bukti";
 };
 for(const[j,q]of[["vip","Upgrade%20Role"],["req","Request%20Character"]]){
   const x=document.querySelector('a.set[href*="'+q+'"]');if(!x)continue;
@@ -200,7 +200,13 @@ function openChar(s){
   u.hash="l2c="+encodeURIComponent(JSON.stringify(LANG()));
   const v=document.createElement("div");v.id="view";
   v.innerHTML='<iframe allow="autoplay; microphone; clipboard-write"></iframe><button aria-label="Kembali ke Home"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.2em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Home</button>';
-  const f=v.querySelector("iframe");f.title="Chat "+s.name;f.src=u.href;
+  const f=v.querySelector("iframe");f.title="Chat "+s.name;
+  const muat=document.createElement("div"),sisa=document.createElement("button");
+  muat.className="muat";muat.textContent="Memuat "+s.name+"…";
+  sisa.type="button";sisa.className="sisa";sisa.onclick=()=>{if(!role)bukaBeli("vip")};
+  v.append(muat,sisa);tampilSisa(sisa);
+  // tunggu riwayat dari akun dulu (maksimal 4 detik) biar gak ketimpa
+  Promise.race([window.L2C_SYNC,new Promise(r=>setTimeout(r,4000))]).then(()=>{f.onload=()=>muat.remove();f.src=u.href});
   v.querySelector("button").onclick=closeChar;document.body.append(v);
   const file=u.protocol==="file:";
   chat={frame:f,origin:file?"null":u.origin,target:file?"*":u.origin,izin:u.origin===location.origin||ALLOWED_CHAR_ORIGINS.includes(u.origin)};
@@ -257,3 +263,14 @@ for(const t of["pointerup","pointercancel"])$("pop").addEventListener(t,e=>{if(y
 $("pop").style.touchAction="none";
 /* riak saat tombol disentuh */
 addEventListener("pointerdown",e=>{const b=e.target.closest?.("#grid .card,.act button,nav button,#bell");if(!b||calm.matches)return;const r=b.getBoundingClientRect(),w=document.createElement("span"),d=document.createElement("i");w.className="rp";d.style.left=e.clientX-r.left+"px";d.style.top=e.clientY-r.top+"px";w.append(d);if(getComputedStyle(b).position==="static")b.style.position="relative";b.append(w);setTimeout(()=>w.remove(),600)});
+
+/* ---------------- sisa jatah chat di halaman karakter ---------------- */
+function tampilSisa(el=document.querySelector("#view .sisa")){
+  if(!el)return;
+  let n=0;
+  try{const j=JSON.parse(localStorage.getItem("l2c-jatah"));if(j&&j.d===new Date().toDateString())n=j.n}catch{}
+  const sisa=Math.max(20-n,0);
+  el.hidden=!!role;
+  el.textContent=sisa?"Sisa chat "+sisa+"/20":"Jatah habis · Upgrade VIP";
+}
+addEventListener("storage",e=>{if(e.key==="l2c-jatah"||e.key==="l2c-role")setTimeout(tampilSisa)});
