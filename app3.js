@@ -214,6 +214,17 @@ function openChar(s){
   const file=u.protocol==="file:";
   chat={frame:f,origin:file?"null":u.origin,target:file?"*":u.origin,izin:u.origin===location.origin||ALLOWED_CHAR_ORIGINS.includes(u.origin)};
 }
+// panggilan Gemini & Fish dari halaman karakter dibelokkan ke server sendiri
+function lewatServer(w){
+  const asli=w.fetch.bind(w);
+  w.fetch=async(url,o={})=>{
+    const u=String(url),m=u.match(/^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/([\w.-]+):generateContent/);
+    if(!m&&!u.startsWith("https://api.fish.audio/v1/tts"))return asli(url,o);
+    const headers={"Content-Type":"application/json",Authorization:"Bearer "+(await window.L2C_FB.token()||"")};
+    if(!m)headers.model=o.headers?.model||"";
+    return fetch("/api/proxy?t="+(m?"gemini&m="+m[1]:"fish"),{method:"POST",headers,body:o.body,signal:o.signal});
+  };
+}
 function closeChar(){mic?.stop();chat=null;$("view")?.remove()}
 let mic=null;
 addEventListener("message",async e=>{
@@ -222,7 +233,7 @@ addEventListener("message",async e=>{
   const say=m=>w.postMessage(m,c.target);
   if(e.data?.l2c==="ready"){
     if(!c.izin)return toast("Alamat karakter belum ada di ALLOWED_CHAR_ORIGINS, API key tidak dikirim.");
-    say({l2c:"config",gemini:GEMINI_KEYS,fish:FISH_KEYS,user:user?{name:user.displayName,email:user.email}:null});return}
+    lewatServer(w);say({l2c:"config",gemini:GEMINI_KEYS,fish:FISH_KEYS,user:user?{name:user.displayName,email:user.email}:null});return}
   if(e.data?.l2c==="upgrade"){closeChar();bukaBeli("vip");return}
   if(e.data?.l2c==="mic-stop"){mic?.stop();return}
   if(e.data?.l2c!=="mic-start"||mic||!c.izin)return;

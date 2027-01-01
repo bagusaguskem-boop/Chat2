@@ -11,6 +11,7 @@ if (firebaseConfig.apiKey.startsWith("YOUR_")) {
     window.L2C_FB = {
       masuk: () => A.signInWithRedirect(auth, new A.GoogleAuthProvider()),
       keluar: () => A.signOut(auth),
+      token: () => auth.currentUser?.getIdToken(),
       daftar: (e, p) => A.createUserWithEmailAndPassword(auth, e, p),
       login: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
       simpan: (id, d) => id ? F.updateDoc(F.doc(db, "characters", id), d) : F.addDoc(col, { ...d, createdAt: F.serverTimestamp() }),
