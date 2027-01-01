@@ -110,7 +110,7 @@ img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-w
 #beli input,#beli button{font:inherit;box-sizing:border-box;width:100%;padding:10px 14px;border-radius:12px;border:1px solid #b98cff66;background:#ffffff14;color:#fff}
 #bkirim{background:#8b3cf0!important;font-weight:700}
 #qris{width:100%;border-radius:12px}
-#bwa{align-self:center;width:52px;height:52px;border-radius:50%;background:#25d366;display:grid;place-items:center}
+#bwa{align-self:center;width:52px;height:52px;border-radius:12px;display:grid;place-items:center}
 #bwa svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 #bayarbox{display:flex;flex-direction:column;gap:12px;color:#fff;overflow-wrap:anywhere}
 #bayarbox img{width:100%;border-radius:10px}
