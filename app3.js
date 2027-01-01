@@ -170,20 +170,9 @@ $("navh").onclick=()=>tab(false);$("navs").onclick=()=>tab(true);
 $("navs").addEventListener("click",()=>{const a=$("ava"),b=$("sava");b.style.backgroundImage=a.style.backgroundImage;b.textContent=a.style.backgroundImage?"":($("pname").value.trim()[0]||"B").toUpperCase();$("sname").textContent=$("pname").value;$("setting").scrollTop=0});
 /* ---------------- login / daftar ---------------- */
 let daftar=false;
-const bukaLogin=()=>{$("lerr").textContent="";$("lpass").value="";$("login").showModal()};
-const mode=d=>{daftar=d;$("tin").setAttribute("aria-pressed",!d);$("tup").setAttribute("aria-pressed",d);$("lgo").textContent=d?"Sign Up":"Sign In";$("lpass").autocomplete=d?"new-password":"current-password";$("lerr").textContent=""};
-$("tin").onclick=()=>mode(false);$("tup").onclick=()=>mode(true);$("lx").onclick=()=>$("login").close();
+const bukaLogin=()=>{$("lerr").textContent="";$("login").showModal()};
+$("lx").onclick=()=>$("login").close();
 const PESAN={"auth/email-already-in-use":"Email ini udah terdaftar. Sign In aja, atau pakai Google.","auth/invalid-credential":"Email atau password salah.","auth/weak-password":"Password minimal 6 karakter.","auth/operation-not-allowed":"Login email belum dinyalakan di Firebase.","auth/too-many-requests":"Terlalu banyak percobaan, coba lagi nanti."};
-$("lform").onsubmit=async ev=>{
-  ev.preventDefault();
-  const e=$("lmail").value.trim().toLowerCase();
-  if(daftar&&!e.endsWith("@gmail.com"))return $("lerr").textContent="Daftar harus pakai @gmail.com";
-  if(!window.L2C_FB)return $("lerr").textContent="Firebase belum siap, coba lagi.";
-  $("lgo").disabled=true;$("lerr").textContent="";
-  try{await window.L2C_FB[daftar?"daftar":"login"](e,$("lpass").value);$("login").close()}
-  catch(err){$("lerr").textContent=PESAN[err.code]||"Gagal: "+(err.code||err.message)}
-  $("lgo").disabled=false;
-};
 $("lgg").onclick=()=>window.L2C_FB?.masuk().catch(err=>$("lerr").textContent="Gagal: "+(err.code||err.message));
 $("out").onclick=async()=>{
   if(!window.L2C_FB)return toast("Firebase belum diisi di index.html");

@@ -12,7 +12,7 @@ if (firebaseConfig.apiKey.startsWith("YOUR_")) {
       masuk: () => A.signInWithRedirect(auth, new A.GoogleAuthProvider()),
       keluar: () => A.signOut(auth),
       token: () => auth.currentUser?.getIdToken(),
-      daftar: (e, p) => A.createUserWithEmailAndPassword(auth, e, p),
+      daftar: async (e, p) => { const c = await A.createUserWithEmailAndPassword(auth, e, p); await cekVerifikasi(c.user); return c; },
       login: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
       simpan: (id, d) => id ? F.updateDoc(F.doc(db, "characters", id), d) : F.addDoc(col, { ...d, createdAt: F.serverTimestamp() }),
       hapus: (id) => F.deleteDoc(F.doc(db, "characters", id)),
@@ -24,12 +24,25 @@ if (firebaseConfig.apiKey.startsWith("YOUR_")) {
         await F.deleteDoc(F.doc(db, "bayar", p.id));
       },
     };
+    // VIP lewat email cuma kebaca kalau emailnya sudah diverifikasi
+    async function cekVerifikasi(u) {
+      try {
+        await u.reload();
+        if (u.emailVerified) { await u.getIdToken(true); location.reload(); return; }
+        const tanda = "l2c-verif-" + u.uid;
+        if (sessionStorage.getItem(tanda)) return;
+        sessionStorage.setItem(tanda, "1");
+        await A.sendEmailVerification(u);
+        toast("Cek inbox/spam, klik link verifikasi, lalu buka ulang web ini");
+      } catch (e) { console.error("verifikasi", e); }
+    }
     let stops = [];
     A.onAuthStateChanged(auth, (u) => {
       window.L2CApp.setUser(u);
       stops.forEach((f) => f()); stops = [];
       window.L2CApp.setVip([]); window.L2CApp.setBayar([]); window.L2CApp.setRole("");
       if (!u) return;
+      if (!u.emailVerified) cekVerifikasi(u);
       const email = u.emailVerified ? (u.email || "").toLowerCase() : "";
       const gagal = (e) => console.error("vip", e);
       if (email === ADMIN_EMAIL.toLowerCase()) {

@@ -10,7 +10,7 @@ service cloud.firestore {
                    && request.auth.token.email == "bagusaguskem@gmail.com";
     }
     match /bayar/{id} {
-      allow create: if request.auth != null
+      allow create, update: if request.auth != null
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.email == request.auth.token.email
                     && request.resource.data.jenis in ['vip', 'req']
