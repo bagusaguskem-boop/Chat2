@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cek key Gemini</title>
+<body style="font-family:sans-serif;padding:16px"><h3 id="t">Lagi ngecek...</h3><div id="o"></div>
+<script src="app1.js"></script>
+<script>
+(async () => {
+  let hidup = 0;
+  for (let i = 0; i < GEMINI_KEYS.length; i++) {
+    let hasil;
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models', { headers: { 'x-goog-api-key': GEMINI_KEYS[i] } });
+      if (r.ok) { hidup++; hasil = 'HIDUP'; }
+      else hasil = 'DITOLAK ' + r.status + ': ' + ((await r.json()).error?.message || '');
+    } catch (e) { hasil = 'gagal konek: ' + e.message; }
+    const p = document.createElement('p');
+    p.textContent = 'Key ' + (i + 1) + ' (…' + GEMINI_KEYS[i].slice(-4) + ') ' + hasil;
+    document.getElementById('o').append(p);
+    document.getElementById('t').textContent = 'Hidup ' + hidup + ' dari ' + (i + 1) + ' yang udah dicek (total ' + GEMINI_KEYS.length + ')';
+  }
+})();
+</script>
