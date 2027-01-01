@@ -123,11 +123,11 @@ window.L2CApp={
     user=u;
     admin=!!u&&u.emailVerified&&(u.email||"").toLowerCase()===ADMIN_EMAIL.trim().toLowerCase();
     $("add").hidden=!admin||!$("setting").hidden;
-    $("out").textContent=u?"Logout":"Sign In / Sign Up";
+    $("out").textContent=u?"Logout":"Login dengan Google";
     $("smail").textContent=u?u.email:"Belum login";
     const a=$("ava"),n=$("pname");
-    n.value=u?.displayName||u?.email?.split("@")[0]||"Boku Timewalker";n.size=Math.max(n.value.length,2)+1;
-    a.style.backgroundImage=u?.photoURL?`url("${encodeURI(u.photoURL)}")`:"";a.firstChild.textContent=u?.photoURL?"":(n.value[0]||"B").toUpperCase();
+    n.value=u?.displayName||u?.email?.split("@")[0]||"Guest";n.size=Math.max(n.value.length,2)+1;
+    a.style.backgroundImage=u?.photoURL?`url("${encodeURI(u.photoURL)}")`:"";a.firstChild.textContent=u?.photoURL?"":(n.value[0]||"G").toUpperCase();
     if(!admin&&$("adm").open)$("adm").close();
     render();
   }
@@ -167,7 +167,7 @@ const tab=set=>{["prof","title","grid"].forEach(i=>$(i).hidden=set);$("empty").h
   if(!still)(set?["setting"]:["prof","title","grid"]).forEach(i=>$(i).animate([{opacity:0,transform:`translateX(${set?40:-40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"ease-out"}));
   $(set?"navs":"navh").animate([{scale:1},{scale:.9},{scale:1}],{duration:still?0:250})};
 $("navh").onclick=()=>tab(false);$("navs").onclick=()=>tab(true);
-$("navs").addEventListener("click",()=>{const a=$("ava"),b=$("sava");b.style.backgroundImage=a.style.backgroundImage;b.textContent=a.style.backgroundImage?"":($("pname").value.trim()[0]||"B").toUpperCase();$("sname").textContent=$("pname").value;$("setting").scrollTop=0});
+$("navs").addEventListener("click",()=>{const a=$("ava"),b=$("sava");b.style.backgroundImage=a.style.backgroundImage;b.textContent=a.style.backgroundImage?"":($("pname").value.trim()[0]||"G").toUpperCase();$("sname").textContent=$("pname").value;$("setting").scrollTop=0});
 /* ---------------- login / daftar ---------------- */
 let daftar=false;
 const bukaLogin=()=>{$("lerr").textContent="";$("login").showModal()};
@@ -186,7 +186,9 @@ document.querySelectorAll(".pick").forEach(r=>r.onclick=()=>{const v=r.querySele
 ["contextmenu","dragstart"].forEach(t=>addEventListener(t,e=>{if(!e.target.closest?.("input,textarea"))e.preventDefault()},true));
 const LANG=()=>({chat:$("lang").querySelector("small").textContent,voice:$("voice").querySelector("small").textContent,tr:$("trans").getAttribute("aria-checked")==="true",to:$("tlang").querySelector("small").textContent});
 const saveLang=()=>{try{localStorage.setItem("l2c-lang",JSON.stringify(LANG()))}catch{}};
-try{const v=JSON.parse(localStorage.getItem("l2c-lang"));if(v){$("lang").querySelector("small").textContent=v.chat;$("voice").querySelector("small").textContent=v.voice;$("tlang").querySelector("small").textContent=v.to;$("trans").setAttribute("aria-checked",v.tr);$("tlang").disabled=!v.tr}}catch{}
+const muatLang=()=>{try{const v=JSON.parse(localStorage.getItem("l2c-lang"));if(v){$("lang").querySelector("small").textContent=v.chat;$("voice").querySelector("small").textContent=v.voice;$("tlang").querySelector("small").textContent=v.to;$("trans").setAttribute("aria-checked",v.tr);$("tlang").disabled=!v.tr}}catch{}};muatLang();
+// bahasa diganti dari menu di dalam chat -> Setting ikut berubah
+addEventListener("storage",e=>{if(e.key==="l2c-lang")muatLang()});
 $("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").close()};
 
 /* ---------------- buka karakter di iframe + kirim key ---------------- */

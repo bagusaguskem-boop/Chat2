@@ -1816,5 +1816,48 @@ addEventListener('message', (e) => {
   if (CAN_AUTOFOCUS) $('#input').focus();
 })();
 </script>
+<script>
+/* ---------- menu Language ---------- */
+(() => {
+  const OPSI = ['Indonesia', '日本語', 'English'];
+  const menu = document.getElementById('menu');
+  const induk = document.createElement('button'), isi = document.createElement('div');
+  induk.type = 'button'; induk.innerHTML = '<i>文</i><span>Language</span><em>▾</em>';
+  isi.hidden = true;
+  induk.onclick = () => { isi.hidden = !isi.hidden; induk.querySelector('em').textContent = isi.hidden ? '▾' : '▴'; };
+  const tombol = [['chat', 'Chat language'], ['voice', 'Voice language'], ['tr', 'Translate'], ['to', 'Translate to']].map(([k, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<i></i><span>' + label + '</span>' + (k === 'tr' ? '<b></b>' : '<em></em>');
+    b.onclick = () => {
+      L2[k] = k === 'tr' ? !L2.tr : OPSI[(OPSI.indexOf(L2[k]) + 1) % OPSI.length];
+      try { localStorage.setItem('l2c-lang', JSON.stringify(L2)); } catch {}
+      tampil(); terapkan();
+    };
+    isi.append(b);
+    return [k, b];
+  });
+  function tampil() {
+    for (const [k, b] of tombol) {
+      if (k === 'tr') b.classList.toggle('off', !L2.tr);
+      else b.querySelector('em').textContent = L2[k];
+      if (k === 'to') b.disabled = !L2.tr;
+    }
+  }
+  function terapkan() {
+    syncButtons(); renderLog();
+    const m = lastModel;
+    if (!m || busy) return;
+    const jp = document.getElementById('jp');
+    clearInterval(typeTimer); jp.onclick = null;
+    jp.classList.toggle('ruby', showRuby());
+    renderSegs(jp, segsOf(m), Infinity, showRuby());
+    document.getElementById('id').textContent = showSub() ? pickText(m, L2.to) : '';
+  }
+  tampil();
+  const garis = menu.querySelector('hr');
+  menu.insertBefore(induk, garis); menu.insertBefore(isi, garis);
+})();
+</script>
 </body>
 </html>
