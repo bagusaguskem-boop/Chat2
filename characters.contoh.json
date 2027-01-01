@@ -1,0 +1,64 @@
+{
+  "characters": {
+    "nino": {
+      "name": "NINO",
+      "nameJp": "二乃",
+      "quote": "ふふん♪",
+      "themeColor": "#e8578a",
+      "cardImageUrl": "img/nino.webp",
+      "cardStillUrl": "img/nino-still.webp",
+      "htmlUrl": "nino.html",
+      "order": 1
+    },
+    "rem": {
+      "name": "REM",
+      "nameJp": "レム",
+      "quote": "えへへ",
+      "themeColor": "#3f95e0",
+      "cardImageUrl": "img/rem.webp",
+      "cardStillUrl": "img/rem-still.webp",
+      "htmlUrl": "rem.html",
+      "order": 2
+    },
+    "ram": {
+      "name": "RAM",
+      "nameJp": "ラム",
+      "quote": "ハッ",
+      "themeColor": "#e05fb0",
+      "cardImageUrl": "img/ram.webp",
+      "cardStillUrl": "img/ram-still.webp",
+      "htmlUrl": "ram.html",
+      "order": 3
+    },
+    "utaha": {
+      "name": "UTAHA",
+      "nameJp": "詩羽",
+      "quote": "ふふっ",
+      "themeColor": "#8b6be0",
+      "cardImageUrl": "img/utaha.webp",
+      "cardStillUrl": "img/utaha-still.webp",
+      "htmlUrl": "utaha.html",
+      "order": 4
+    },
+    "kurumi": {
+      "name": "KURUMI",
+      "nameJp": "狂三",
+      "quote": "あらあら",
+      "themeColor": "#d9264a",
+      "cardImageUrl": "img/kurumi.webp",
+      "cardStillUrl": "img/kurumi-still.webp",
+      "htmlUrl": "kurumi.html",
+      "order": 5
+    },
+    "kotono": {
+      "name": "KOTONO",
+      "nameJp": "コトノ",
+      "quote": "えへっ",
+      "themeColor": "#d9b21f",
+      "cardImageUrl": "img/kotono.webp",
+      "cardStillUrl": "img/kotono-still.webp",
+      "htmlUrl": "kotono.html",
+      "order": 6
+    }
+  }
+}
