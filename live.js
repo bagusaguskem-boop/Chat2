@@ -24,8 +24,8 @@ const bukaNama = () => { $("nmisi").value = nama; $("nmerr").textContent = ""; $
 
 A.onAuthStateChanged(auth, async (u) => {
   user = u; nama = ""; tutup();
-  $("lcbuka").hidden = !u;
-  if (!u) { $("nm").close(); return; }
+  $("lcbuka").hidden = !u || !u.emailVerified;
+  if (!u || !u.emailVerified) { $("nm").close(); return; }
   try {
     const d = await F.getDoc(F.doc(db, "users", u.uid));
     nama = d.exists() ? d.data().nama : "";

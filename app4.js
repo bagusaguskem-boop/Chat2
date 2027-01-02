@@ -79,7 +79,6 @@ if (firebaseConfig.apiKey.startsWith("YOUR_")) {
       stops.forEach((f) => f()); stops = [];
       window.L2CApp.setVip([]); window.L2CApp.setBayar([]); window.L2CApp.setRole("");
       if (!u) return;
-      if (!u.emailVerified) cekVerifikasi(u);
       const email = u.emailVerified ? (u.email || "").toLowerCase() : "";
       const gagal = (e) => console.error("vip", e);
       if (email === ADMIN_EMAIL.toLowerCase()) {
