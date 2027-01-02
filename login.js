@@ -5,10 +5,13 @@ for (let i = 0; !getApps().length && i < 100; i++) await new Promise((r) => setT
 const auth = A.getAuth(getApp());
 const $ = (id) => document.getElementById(id);
 
-$("lform").insertAdjacentHTML("afterbegin", `
+const logo = $("logo")?.cloneNode(true);
+$("lform").insertAdjacentHTML("afterbegin", `<p id="lsub">Masuk buat ngobrol sama karakter favorit lu</p>
+<span id="latau">atau</span>
 <input id="lemail" type="email" placeholder="Gmail" autocomplete="email" required>
 <input id="lpass" type="password" placeholder="Password (min. 6)" autocomplete="current-password" minlength="6" required>
 <button id="lmasuk">Masuk</button><button id="ldaftar" type="button">Daftar</button><button id="llupa" type="button">Lupa password</button>`);
+if (logo) $("lform").prepend(logo);
 document.body.insertAdjacentHTML("beforeend", `
 <dialog id="otp" aria-label="Verifikasi"><form id="oform"><b>Masukin kode OTP</b><p id="opesan" role="status"></p>
 <input id="okode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka" autocomplete="one-time-code" required>

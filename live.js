@@ -9,9 +9,10 @@ const auth = A.getAuth(getApp()), db = F.getFirestore(getApp());
 document.body.insertAdjacentHTML("beforeend", `
 <button id="lcbuka" type="button" hidden>💬 Live Chat</button>
 <dialog id="lc" aria-label="Live Chat">
-  <header><b>Live Chat</b><button id="lcedit" type="button"></button><button id="lctutup" type="button" aria-label="Tutup">✕</button></header>
+  <div id="lcprev" hidden></div>
+  <header><b>Live Chat</b><button id="lcedit" type="button"></button></header>
   <div id="lcisi"></div>
-  <form id="lcform"><input id="lcteks" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" required><button>Kirim</button></form>
+  <form id="lcform"><label id="lcfoto" title="Kirim gambar (maks 2 MB)">🖼<input id="lcfile" type="file" accept="image/*" hidden></label><input id="lcteks" maxlength="300" placeholder="Tulis pesan…" autocomplete="off"><button>Kirim</button></form>
 </dialog>
 <dialog id="nm" aria-label="Username">
   <form id="nmform"><b>Username lu</b><input id="nmisi" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="3-20 huruf, angka, atau _" autocomplete="off" required>
@@ -24,7 +25,7 @@ const bukaNama = () => { $("nmisi").value = nama; $("nmerr").textContent = ""; $
 
 A.onAuthStateChanged(auth, async (u) => {
   user = u; nama = ""; tutup();
-  $("lcbuka").hidden = !u || !u.emailVerified;
+  $("lcbuka").hidden = true;
   if (!u || !u.emailVerified) { $("nm").close(); return; }
   try {
     const d = await F.getDoc(F.doc(db, "users", u.uid));
@@ -57,19 +58,33 @@ $("nmform").onsubmit = async (ev) => {
 };
 
 function tutup() { if (stop) stop(); stop = null; $("lc").close(); }
-$("lctutup").onclick = tutup;
 $("lc").addEventListener("close", () => { if (stop) stop(); stop = null; });
 $("lcedit").onclick = bukaNama;
-$("lcbuka").onclick = () => {
+/* tab Chat di menu bawah */
+const nav = document.querySelector("nav");
+$("navh").insertAdjacentHTML("afterend", '<button id="navc" type="button"><span>💬 Chat</span></button>');
+const keluarChat = () => { tutup(); nav.classList.remove("mid"); $("navc").classList.remove("go"); };
+["navh", "navs"].forEach((i) => $(i).addEventListener("click", keluarChat));
+$("navc").onclick = () => {
+  if (!user || !user.emailVerified) return $("login").open || bukaLogin();
   if (!nama) return bukaNama();
-  $("lc").showModal();
-  const q = F.query(F.collection(db, "livechat"), F.orderBy("waktu", "desc"), F.limit(50));
+  if ($("lc").open) return;
+  nav.classList.remove("right"); nav.classList.add("mid");
+  ["navh", "navs"].forEach((i) => $(i).classList.remove("go"));
+  $("navc").classList.add("go");
+  $("lc").show();
+  const q = F.query(F.collection(db, "livechat"), F.orderBy("waktu", "desc"), F.limit(30));
   stop = F.onSnapshot(q, (snap) => {
     const boleh = (m) => m.uid === user.uid || (user.email || "").toLowerCase() === ADMIN;
     $("lcisi").replaceChildren(...snap.docs.slice().reverse().map((d) => {
       const m = d.data(), baris = document.createElement("p"), n = document.createElement("b"), t = document.createElement("span");
       n.textContent = m.nama; t.textContent = m.teks; // textContent: pesan orang gak pernah jadi HTML
       baris.append(n, t);
+      if (typeof m.img === "string" && m.img.startsWith("data:image/jpeg;base64,")) {
+        const g = document.createElement("img");
+        g.src = m.img; g.alt = "Gambar dari " + m.nama; g.onload = () => ($("lcisi").scrollTop = $("lcisi").scrollHeight);
+        baris.append(g);
+      }
       if (boleh(m)) {
         const x = document.createElement("button");
         x.type = "button"; x.textContent = "✕"; x.title = "Hapus";
@@ -82,14 +97,34 @@ $("lcbuka").onclick = () => {
   }, (e) => { $("lcisi").textContent = "Gagal memuat: " + e.code; });
 };
 
+let gambar = "";
+const buang = () => { gambar = ""; $("lcfile").value = ""; $("lcprev").hidden = true; $("lcprev").replaceChildren(); };
+$("lcfile").onchange = async () => {
+  const f = $("lcfile").files[0];
+  if (!f) return;
+  if (f.size > 2 * 1024 * 1024) { buang(); return toast("Gambar maksimal 2 MB"); }
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    gambar = c.toDataURL("image/jpeg", 0.65);
+  } catch { buang(); return toast("Format gambar gak didukung"); }
+  const g = document.createElement("img"), b = document.createElement("button");
+  g.src = gambar; g.alt = "Preview"; b.type = "button"; b.textContent = "✕ Batal"; b.onclick = buang;
+  $("lcprev").replaceChildren(g, b); $("lcprev").hidden = false;
+};
+
 $("lcform").onsubmit = async (ev) => {
   ev.preventDefault();
-  const teks = $("lcteks").value.trim();
-  if (!teks) return;
+  const teks = $("lcteks").value.trim(), img = gambar;
+  if (!teks && !img) return;
   $("lcteks").value = "";
   const b = F.writeBatch(db);
   b.update(F.doc(db, "users", user.uid), { last: F.serverTimestamp() });
-  b.set(F.doc(F.collection(db, "livechat")), { uid: user.uid, nama, teks, waktu: F.serverTimestamp() });
+  b.set(F.doc(F.collection(db, "livechat")), { uid: user.uid, nama, teks, waktu: F.serverTimestamp(), ...(img && { img }) });
+  buang();
   try { await b.commit(); }
   catch (e) { $("lcteks").value = teks; toast(e.code === "permission-denied" ? "Tunggu 3 detik sebelum kirim lagi" : "Gagal kirim: " + e.code); }
 };

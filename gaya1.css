@@ -188,3 +188,30 @@ nav button.go::after{content:"";position:absolute;left:28%;right:28%;bottom:2px;
 #lform,#oform{display:flex;flex-direction:column;gap:10px}
 #lform input,#oform input,#oform button,#lmasuk,#ldaftar,#llupa{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #b98cff66;background:#2d1d4d;color:#fff}
 #lmasuk,#oform button:not([type=button]){background:#8b3cf0;font-weight:700}
+
+/* menu bawah 3 tab */
+nav::before{width:calc((100% - 28px)/3)}
+nav.mid::before{transform:translateX(calc(100% + 8px))}
+nav.right::before{transform:translateX(calc(200% + 16px))}
+nav button,nav button.go{padding:14px 6px;gap:6px}
+/* chat sebagai halaman */
+#lc[open]{position:fixed;inset:0 0 calc(84px + env(safe-area-inset-bottom,0px)) 0;margin:0 auto;z-index:9;width:min(100%,520px);max-width:100%;height:auto;max-height:none;border:0;border-radius:0;background:#120a22}
+#lcisi p span{display:inline-block;background:#241640;padding:9px 13px;border-radius:16px}
+#lcisi p span:empty{display:none}
+#lcisi img{display:block;max-width:min(240px,80%);border-radius:14px;margin-top:4px}
+#lcfoto{cursor:pointer;font-size:22px;padding:4px}
+#lcprev{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#lcprev[hidden]{display:none}
+#lcprev img{height:64px;border-radius:10px}
+/* login */
+#login[open]{width:min(100%,420px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:#120a22;overflow:auto}
+#lform{min-height:100%;justify-content:center;gap:14px}
+#lform #logo{order:-9;align-self:center}
+#lsub{order:-8;text-align:center;color:#b9aed4;margin:0 0 8px}
+#lemail{order:-7}#lpass{order:-6}#llupa{order:-5;align-self:flex-end;border:0!important;background:none!important;color:#c9a6ff!important}
+#lerr{order:-4;margin:0;text-align:center}#lerr:empty{display:none}
+#lmasuk{order:-3}#latau{order:-2;text-align:center;color:#a99cc4;font-size:13px}#lgg{order:-1}
+#login #lmasuk{background:#8b3cf0;font-weight:700}
+#login #llupa{align-self:flex-end;width:auto;box-shadow:none;padding:0}
+#lc[open] #lcprev{order:1}
+#lc[open] #lcform{order:2}

@@ -44,10 +44,13 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null
           && request.auth.token.email_verified == true
-          && request.resource.data.keys().hasOnly(['uid', 'nama', 'teks', 'waktu'])
+          && request.resource.data.keys().hasOnly(['uid', 'nama', 'teks', 'waktu', 'img'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.teks is string
-          && request.resource.data.teks.size() > 0 && request.resource.data.teks.size() <= 300
+          && request.resource.data.teks.size() <= 300
+          && (request.resource.data.teks.size() > 0 || 'img' in request.resource.data)
+          && (!('img' in request.resource.data)
+              || (request.resource.data.img is string && request.resource.data.img.size() < 700000))
           && request.resource.data.waktu == request.time
           && request.resource.data.nama == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nama
           && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.last == request.time
