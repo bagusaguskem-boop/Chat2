@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/:nama(kotono|kurumi|nino|ram|rem|utaha).html",
+      "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "document" }],
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/__/auth/:path*", "destination": "https://live2chat-49460.firebaseapp.com/__/auth/:path*" },
     { "source": "/img/:file", "destination": "/:file" }
