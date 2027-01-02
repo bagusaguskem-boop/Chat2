@@ -215,3 +215,11 @@ nav button,nav button.go{padding:14px 6px;gap:6px}
 #login #llupa{align-self:flex-end;width:auto;box-shadow:none;padding:0}
 #lc[open] #lcprev{order:1}
 #lc[open] #lcform{order:2}
+
+/* popup jatah habis */
+#habis{width:min(86vw,340px);border:1px solid #b98cff66;border-radius:22px;background:#1b0f33;color:#fff;padding:22px;text-align:center}
+#habis::backdrop{background:#000b}
+#habis b{font-size:18px}
+#habis p{color:#c9bfe0;line-height:1.5}
+#habis button{display:block;width:100%;margin-top:10px;font:inherit;padding:12px;border-radius:14px;border:1px solid #b98cff66;background:#2d1d4d;color:#fff;box-shadow:none}
+#habis #hup{background:#8b3cf0;font-weight:700}

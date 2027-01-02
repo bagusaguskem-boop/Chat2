@@ -206,10 +206,23 @@ function openChar(s){
   sisa.type="button";sisa.className="sisa";sisa.onclick=()=>{if(!role)bukaBeli("vip")};
   v.append(muat,sisa);tampilSisa(sisa);
   // tunggu riwayat dari akun dulu (maksimal 4 detik) biar gak ketimpa
-  Promise.race([window.L2C_SYNC,new Promise(r=>setTimeout(r,4000))]).then(()=>{f.onload=()=>muat.remove();f.src=u.href});
+  Promise.race([window.L2C_SYNC,new Promise(r=>setTimeout(r,4000))]).then(()=>{f.onload=()=>{muat.remove();mintaLogin(f,s,!user)};f.src=u.href});
   v.querySelector("button").onclick=closeChar;document.body.append(v);
   const file=u.protocol==="file:";
   chat={frame:f,origin:file?"null":u.origin,target:file?"*":u.origin,izin:u.origin===location.origin||ALLOWED_CHAR_ORIGINS.includes(u.origin)};
+}
+// boleh buka chat tanpa login; login baru diminta pas kirim pesan
+function mintaLogin(f,s,tamu){
+  f.contentDocument?.addEventListener("submit",async e=>{
+    if(user&&!tamu)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!user)return bukaLogin();
+    // baru login: muat ulang biar riwayat akun kebawa, ketikan tetap ada
+    const teks=f.contentDocument.getElementById("input")?.value||"";
+    await window.L2C_SYNC;openChar(s);
+    const baru=$("view").querySelector("iframe");
+    baru.addEventListener("load",()=>{const i=baru.contentDocument.getElementById("input");if(i)i.value=teks;toast("Login berhasil, tekan kirim lagi")});
+  },true);
 }
 // panggilan Gemini & Fish dari halaman karakter dibelokkan ke server sendiri
 function lewatServer(w){
@@ -231,9 +244,10 @@ addEventListener("message",async e=>{
   if(e.data?.l2c==="ready"){
     if(!c.izin)return toast("Alamat karakter belum ada di ALLOWED_CHAR_ORIGINS, API key tidak dikirim.");
     lewatServer(w);say({l2c:"config",gemini:GEMINI_KEYS,fish:FISH_KEYS,user:user?{name:user.displayName,email:user.email}:null});return}
-  if(e.data?.l2c==="upgrade"){closeChar();bukaBeli("vip");return}
+  if(e.data?.l2c==="upgrade"){popHabis();return}
   if(e.data?.l2c==="mic-stop"){mic?.stop();return}
   if(e.data?.l2c!=="mic-start"||mic||!c.izin)return;
+  if(!user){say({l2c:"mic-fail",msg:"Login dulu buat kirim pesan."});bukaLogin();return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say({l2c:"mic-fail",msg:"Browser ini belum bisa pakai mikrofon."});return}
   try{
     const st=await navigator.mediaDevices.getUserMedia({audio:true}),end=()=>st.getTracks().forEach(t=>t.stop());
@@ -253,7 +267,7 @@ function openPop(id){const p=$("pop"),s=S.find(x=>x.id===id);if(!s||p.open)retur
   $("pimg").src=(calm.matches?s.cardStillUrl||s.cardImageUrl:s.cardImageUrl)||"";p.showModal();live()}
 function closePop(then){const p=$("pop");if(!p.open||closing)return;closing=true;p.classList.add("bye");setTimeout(()=>{p.close();p.classList.remove("bye");p.style.transform="";closing=false;then?.();live()},calm.matches?0:240)}
 $("pno").onclick=()=>closePop();
-$("pgo").onclick=()=>closePop(()=>user?openChar(pick):bukaLogin());
+$("pgo").onclick=()=>closePop(()=>openChar(pick));
 $("pop").addEventListener("cancel",e=>{e.preventDefault();closePop()});
 $("pop").onclick=e=>{if(e.target===$("pop")&&e.clientY<$("pop").getBoundingClientRect().top)closePop()};
 let y0=null;
@@ -264,6 +278,17 @@ $("pop").style.touchAction="none";
 /* riak saat tombol disentuh */
 addEventListener("pointerdown",e=>{const b=e.target.closest?.("#grid .card,.act button,nav button,#bell");if(!b||calm.matches)return;const r=b.getBoundingClientRect(),w=document.createElement("span"),d=document.createElement("i");w.className="rp";d.style.left=e.clientX-r.left+"px";d.style.top=e.clientY-r.top+"px";w.append(d);if(getComputedStyle(b).position==="static")b.style.position="relative";b.append(w);setTimeout(()=>w.remove(),600)});
 
+/* ---------------- popup jatah habis ---------------- */
+function popHabis(){
+  if($("habis"))return;
+  const d=document.createElement("dialog");d.id="habis";d.setAttribute("aria-label","Jatah chat habis");
+  d.innerHTML='<b>Jatah chat hari ini habis</b><p>Akun biasa dapet 20 chat per hari. Besok keisi lagi, atau upgrade VIP biar chat tanpa batas.</p><button type="button" id="hup">Upgrade VIP</button><button type="button" id="hnanti">Nanti aja</button>';
+  document.body.append(d);
+  d.addEventListener("close",()=>d.remove());
+  $("hnanti").onclick=()=>d.close();
+  $("hup").onclick=()=>{d.close();closeChar();bukaBeli("vip")};
+  d.showModal();
+}
 /* ---------------- sisa jatah chat di halaman karakter ---------------- */
 function tampilSisa(el=document.querySelector("#view .sisa")){
   if(!el)return;

@@ -59,7 +59,7 @@ if (firebaseConfig.apiKey.startsWith("YOUR_")) {
       const semua = new Set([...Object.keys(awan), ...Object.keys(localStorage)].filter((k) => KUNCI.test(k)));
       for (const k of semua) {
         const v = localStorage.getItem(k), tanda = localStorage.getItem("l2c-sync-" + k);
-        if (v !== null && cap(v) !== tanda) await dorong(uid, k);           // ada chat baru di HP ini
+        if (v !== null && cap(v) !== tanda && (tanda || !(k in awan))) await dorong(uid, k);           // ada chat baru di HP ini
         else if (k in awan) { localStorage.setItem(k, awan[k]); localStorage.setItem("l2c-sync-" + k, cap(awan[k])); }
         else { localStorage.removeItem(k); localStorage.removeItem("l2c-sync-" + k); } // sudah direset di HP lain
       }
