@@ -104,13 +104,17 @@ $("lcfile").onchange = async () => {
   if (!f) return;
   if (f.size > 2 * 1024 * 1024) { buang(); return toast("Gambar maksimal 2 MB"); }
   try {
-    const bmp = await createImageBitmap(f), k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+    // <img> lebih tahan daripada createImageBitmap di sebagian HP
+    const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+    const bmp = new Image();
+    await new Promise((ok, no) => { bmp.onload = ok; bmp.onerror = () => no(new Error("decode")); bmp.src = url; });
+    const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     const x = c.getContext("2d");
     x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
     gambar = c.toDataURL("image/jpeg", 0.65);
-  } catch { buang(); return toast("Format gambar gak didukung"); }
+  } catch (e) { console.error(e); const jenis = f.type || f.name.split(".").pop(); buang(); return toast("Gagal baca gambar (" + jenis + "). Coba screenshot dulu fotonya"); }
   const g = document.createElement("img"), b = document.createElement("button");
   g.src = gambar; g.alt = "Preview"; b.type = "button"; b.textContent = "✕ Batal"; b.onclick = buang;
   $("lcprev").replaceChildren(g, b); $("lcprev").hidden = false;
