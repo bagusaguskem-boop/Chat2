@@ -7,12 +7,12 @@ for (let i = 0; !getApps().length && i < 100; i++) await new Promise((r) => setT
 const auth = A.getAuth(getApp()), db = F.getFirestore(getApp());
 
 document.body.insertAdjacentHTML("beforeend", `
-<button id="lcbuka" type="button" hidden>💬 Live Chat</button>
+<button id="lcbuka" type="button" hidden>Live Chat</button>
 <dialog id="lc" aria-label="Live Chat">
   <div id="lcprev" hidden></div>
   <header><b>Live Chat</b><button id="lcedit" type="button"></button></header>
   <div id="lcisi"></div>
-  <form id="lcform"><label id="lcfoto" title="Kirim gambar (maks 2 MB)">🖼<input id="lcfile" type="file" accept="image/*" hidden></label><input id="lcteks" maxlength="300" placeholder="Tulis pesan…" autocomplete="off"><button>Kirim</button></form>
+  <form id="lcform"><label id="lcfoto" title="Kirim gambar (maks 2 MB)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#c9a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><input id="lcfile" type="file" accept="image/*" hidden></label><input id="lcteks" maxlength="300" placeholder="Tulis pesan…" autocomplete="off"><button>Kirim</button></form>
 </dialog>
 <dialog id="nm" aria-label="Username">
   <form id="nmform"><b>Username lu</b><input id="nmisi" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="3-20 huruf, angka, atau _" autocomplete="off" required>
@@ -62,7 +62,7 @@ $("lc").addEventListener("close", () => { if (stop) stop(); stop = null; });
 $("lcedit").onclick = bukaNama;
 /* tab Chat di menu bawah */
 const nav = document.querySelector("nav");
-$("navh").insertAdjacentHTML("afterend", '<button id="navc" type="button"><span>💬 Chat</span></button>');
+$("navh").insertAdjacentHTML("afterend", '<button id="navc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-6 4V5a2 2 0 0 1 2-2z"/></svg><span>Chat</span></button>');
 const keluarChat = () => { tutup(); nav.classList.remove("mid"); $("navc").classList.remove("go"); };
 ["navh", "navs"].forEach((i) => $(i).addEventListener("click", keluarChat));
 $("navc").onclick = () => {
@@ -76,13 +76,13 @@ $("navc").onclick = () => {
   const q = F.query(F.collection(db, "livechat"), F.orderBy("waktu", "desc"), F.limit(30));
   stop = F.onSnapshot(q, (snap) => {
     const boleh = (m) => m.uid === user.uid || (user.email || "").toLowerCase() === ADMIN;
-    $("lcisi").replaceChildren(...snap.docs.slice().reverse().map((d) => {
+    $("lcisi").replaceChildren(...snap.docs.map((d) => {
       const m = d.data(), baris = document.createElement("p"), n = document.createElement("b"), t = document.createElement("span");
       n.textContent = m.nama; t.textContent = m.teks; // textContent: pesan orang gak pernah jadi HTML
       baris.append(n, t);
       if (typeof m.img === "string" && m.img.startsWith("data:image/jpeg;base64,")) {
         const g = document.createElement("img");
-        g.src = m.img; g.alt = "Gambar dari " + m.nama; g.onload = () => ($("lcisi").scrollTop = $("lcisi").scrollHeight);
+        g.src = m.img; g.alt = "Gambar dari " + m.nama;
         baris.append(g);
       }
       if (boleh(m)) {
@@ -93,7 +93,7 @@ $("navc").onclick = () => {
       }
       return baris;
     }));
-    $("lcisi").scrollTop = $("lcisi").scrollHeight;
+    $("lcisi").scrollTop = 0; // pesan terbaru ada di atas
   }, (e) => { $("lcisi").textContent = "Gagal memuat: " + e.code; });
 };
 
